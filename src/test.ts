@@ -1,3 +1,6 @@
+import { optimize, calculateLoss } from './optimizer.ts'
+import { foods } from './foods.ts'
+
 /*
 // slow!
 
@@ -44,5 +47,6 @@ function optimize(foods: Food[], eatingTime : number) : ScheduledFood[] {
 }*/
 
 const result = optimize(foods, 45)
-console.table(result)
-console.log("Loss:", calculateLoss(result))
+console.table(result.schedule)
+console.log("Loss:", calculateLoss(result.schedule))
+console.log("Errors:", result.errors)

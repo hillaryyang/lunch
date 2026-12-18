@@ -1,5 +1,3 @@
-import { foods } from './foods.ts'
-
 export interface Food {
     name: string
     cookTime: number
@@ -20,11 +18,17 @@ type Plan = {
     schedule: ScheduledFood[]
 }
 
+// what optimize hands back to the page
+export type OptimizeResult = {
+    schedule: ScheduledFood[]
+    errors: string[] // one message per appliance that couldn't fit, empty if all fit
+}
+
 export function predictTemp(food: Food, waitTime: number) : number {
     return 22 + (food.initialTemp - 22) * Math.exp(-food.coolingRate * waitTime)
 }
 
-function calculateLoss(schedule: ScheduledFood[]) : number {
+export function calculateLoss(schedule: ScheduledFood[]) : number {
     let loss = 0
 
     for (const food of schedule) {
@@ -34,10 +38,10 @@ function calculateLoss(schedule: ScheduledFood[]) : number {
     return loss
 }
 
-export function optimize(foods: Food[], eatingTime : number) : ScheduledFood[] {
-    const deadline = eatingTime - 2
-    const switchTime = 1
+export function optimize(foods: Food[], eatingTime : number, platingTime = 2, switchTime = 1) : OptimizeResult {
+    const deadline = eatingTime - platingTime
     const result: ScheduledFood[] = []
+    const errors: string[] = []
 
     const appliances = new Set(foods.map(f => f.appliance))
     for (const appliance of appliances) {
@@ -104,12 +108,16 @@ export function optimize(foods: Food[], eatingTime : number) : ScheduledFood[] {
         const plan = solve(0, group.map((_, i) => i))
 
         if (plan.loss === Infinity) {
-            throw new Error("Not enough time for " + appliance)
+            // don't crash: note it and keep planning the other appliances
+            errors.push("Not enough time for " + appliance)
+            continue
         }
 
         result.push(...plan.schedule)
     }
 
-    return result.sort((a, b) => a.startTime - b.startTime)
- 
+    return {
+        schedule: result.sort((a, b) => a.startTime - b.startTime),
+        errors
+    }
 }
