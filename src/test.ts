@@ -1,4 +1,4 @@
-import { optimize, calculateLoss } from './optimizer.ts'
+import { optimize, calculateLoss } from './optimizer-v1.ts'
 import { foods } from './foods.ts'
 
 /*

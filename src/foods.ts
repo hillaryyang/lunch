@@ -1,4 +1,4 @@
-import type { Food } from './optimizer'
+import type { Food } from './optimizer-v1'
 
 export const foods: Food[] = [
   {
