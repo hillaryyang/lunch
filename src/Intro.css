@@ -1,0 +1,151 @@
+/* two columns: the photo pinned on the left, the text scrolling on the right */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* "sticky" = it scrolls into place, then stays put until its section ends */
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+/* the picture is already cut out along the bowl's rim (see scripts/make-highlights.py) */
+.bowl {
+  position: relative;
+  width: 100%;
+  max-width: 78vh; /* never taller than the screen */
+  margin: 0 auto;
+}
+
+.bowl img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bowl-base {
+  transition: filter 0.45s ease;
+}
+
+/* when a food is lit, everything else goes gray and dark */
+.bowl.dimmed .bowl-base {
+  filter: grayscale(0.92) brightness(0.5);
+}
+
+/* the full-color copies sit exactly on top of the photo, each cut to one food's shape */
+.bowl-lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+
+.bowl-lit.on {
+  opacity: 1;
+}
+
+/* hand-traced foods are drawn as an svg, which needs its size spelled out */
+.bowl svg.bowl-lit {
+  width: 100%;
+  height: 100%;
+}
+
+/* each block of text gets most of a screen to itself */
+.step {
+  min-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 470px;
+  opacity: 0.28;
+  transition: opacity 0.35s ease;
+}
+
+.step.on {
+  opacity: 1;
+}
+
+.step.opening {
+  min-height: 88vh;
+}
+
+.step:last-child {
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 46px;
+  line-height: 1.1;
+  margin: 0 0 22px;
+}
+
+.step.opening p {
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 0 0 14px;
+}
+
+/* the highlighter stripe under each food's name (its color is set per food) */
+h2 mark {
+  background: none;
+  color: inherit;
+  padding: 0 2px 1px;
+}
+
+.step p {
+  margin: 0 0 22px;
+}
+
+/* phones: the photo pins to the top and the text scrolls underneath it */
+@media (max-width: 860px) {
+  .intro {
+    display: block;
+    padding: 0 20px;
+  }
+
+  .pin {
+    height: 46vh;
+    background: var(--bg);
+    z-index: 1;
+    padding: 12px 0;
+  }
+
+  .bowl {
+    max-width: 42vh;
+  }
+
+  .step,
+  .step.opening {
+    min-height: 56vh;
+    justify-content: flex-start;
+    padding-top: 28px;
+    max-width: none;
+  }
+
+  .step:last-child {
+    min-height: 60vh;
+  }
+
+  h1 {
+    font-size: 36px;
+  }
+
+  .step.opening p {
+    font-size: 19px;
+  }
+}

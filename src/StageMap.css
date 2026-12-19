@@ -1,0 +1,37 @@
+/* the map's own size comes from its width + the aspect-ratio set in StageMap.tsx.
+   everything inside is placed by percent, so it all scales together */
+.map {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  margin-top: 4px;
+}
+
+.map-pic {
+  position: absolute;
+  width: 50%;
+  height: auto;
+}
+
+.map-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* each arrow is a filled shape (see sketchArrow in StageMap.tsx), not a line with a set width */
+.map-arrows path {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.map-label {
+  position: absolute;
+  font-family: var(--label-font);
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
