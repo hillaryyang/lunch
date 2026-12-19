@@ -8,6 +8,7 @@
 # the page shows the bowl dimmed, with the full-color bowl on top cut to one food's shape,
 # so only that food lights up.
 import sys
+import json
 import numpy as np
 import cv2
 from PIL import Image, ImageDraw, ImageFilter
@@ -58,11 +59,45 @@ shape = shape.resize((W, H), Image.LANCZOS)
 
 box = shape.getbbox()   # the smallest rectangle that holds the whole bowl
 size = (1200, round(1200 * (box[3] - box[1]) / (box[2] - box[0])))
+# (the box always comes from the rim found here, so the picture keeps the same size and position
+# and the hand-traced outlines in src/outlines.json line up with it)
 
-# see-through everywhere outside the rim (webp is like jpeg, but allows see-through)
-bowl = src.convert("RGBA")
-bowl.putalpha(shape)
-bowl.crop(box).resize(size, Image.LANCZOS).save(out + "bowl.webp", quality=86)
+# the same view with nothing cut away, for the tracing page, so the bowl's real edge can be traced
+src.crop(box).resize(size, Image.LANCZOS).save("src/bowl-photo.webp", quality=90)
+
+# the cut itself: along the bowl's edge as traced on the tracing page ("bowl" in src/outlines.json),
+# which goes around the tomato hanging over the rim. without a traced edge, along the rim found above
+def traced_curve(dots, steps=16):
+    # the same smooth curve the page draws through the dots (dotsPath in src/outline.ts), as many points
+    n, points = len(dots), []
+    for i in range(n):
+        before, a, b, after = dots[i - 1], dots[i], dots[(i + 1) % n], dots[(i + 2) % n]
+        gap = np.hypot(b["x"] - a["x"], b["y"] - a["y"])
+        def handle(dx, dy):
+            h = np.array([dx, dy]) / 6
+            length = np.hypot(*h)
+            return h * (gap * 0.4 / length) if length > gap * 0.4 else h
+        h1 = np.zeros(2) if a.get("corner") else handle(b["x"] - before["x"], b["y"] - before["y"])
+        h2 = np.zeros(2) if b.get("corner") else handle(after["x"] - a["x"], after["y"] - a["y"])
+        p0, p3 = np.array([a["x"], a["y"]]), np.array([b["x"], b["y"]])
+        p1, p2 = p0 + h1, p3 - h2
+        for t in np.linspace(0, 1, steps, endpoint=False):
+            u = 1 - t
+            points.append(u ** 3 * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t ** 3 * p3)
+    return points
+
+bowl = src.crop(box).resize(size, Image.LANCZOS).convert("RGBA")
+traced = json.load(open("src/outlines.json")).get("bowl")
+if traced:
+    cut = Image.new("L", (size[0] * big, size[1] * big), 0)
+    for piece in traced:
+        ImageDraw.Draw(cut).polygon([(x * big, y * big) for x, y in traced_curve(piece["dots"])], fill=255)
+    bowl.putalpha(cut.resize(size, Image.LANCZOS))
+else:
+    bowl.putalpha(shape.crop(box).resize(size, Image.LANCZOS))
+
+# see-through everywhere outside the cut (webp is like jpeg, but allows see-through)
+bowl.save(out + "bowl.webp", quality=86)
 print("bowl ok")
 
 # =====================================================================================

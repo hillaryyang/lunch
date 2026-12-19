@@ -1,14 +1,16 @@
 // the tracing page: localhost:5173/?trace   (only on your laptop, it isn't part of the published site)
 // click along a food's edge to drop dots. the line follows the dots, and closes into an outline when
 // you click the first dot again. Save writes src/outlines.json, which the intro uses to light foods up.
+// "bowl" is the bowl's own edge: scripts/make-highlights.py cuts the bowl picture along it.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { BOWL_W, BOWL_H, dotsPath, foodPath } from './outline.ts'
 import type { Outlines, Point, Shape } from './outline.ts'
 import { joinPieces } from './join.ts'
+import PHOTO from './bowl-photo.webp'   // the same view with nothing cut away, for tracing the bowl's edge
 import './Trace.css'
 
-const FOODS = ["tofu", "chickpeas", "squash", "brussels", "cauliflower", "tomatoes", "cucumber", "pickles"]
+const FOODS = ["tofu", "chickpeas", "squash", "brussels", "cauliflower", "tomatoes", "cucumber", "pickles", "bowl"]
 const BOWL = import.meta.env.BASE_URL + "intro/bowl.webp"
 const STORE = "optimal-lunch-outlines"   // your work is also kept in the browser, so a reload never loses it
 const EMPTY: Shape = { dots: [], open: true }
@@ -43,13 +45,20 @@ export default function Trace() {
 
     // ---------- loading and saving ----------
 
+    // the browser's copy wins, except for any food it has no finished outline of: that one comes from
+    // src/outlines.json (so an outline added to the file, like a first guess at the bowl, shows up here)
     useEffect(() => {
         const kept = localStorage.getItem(STORE)
-        if (kept) {
-            setOutlines(tidyUp(JSON.parse(kept)))
-            return
-        }
-        fetch("/__outlines").then(res => res.json()).then(raw => setOutlines(tidyUp(raw))).catch(() => {})
+        const mine: Outlines = kept ? tidyUp(JSON.parse(kept)) : {}
+        fetch("/__outlines").then(res => res.json()).catch(() => ({})).then(raw => {
+            const file = tidyUp(raw)
+            const merged: Outlines = { ...mine }
+            for (const f in file) {
+                const finished = (mine[f] ?? []).some(s => !s.open && s.dots.length >= 3)
+                if (!finished) merged[f] = file[f]
+            }
+            setOutlines(merged)
+        })
     }, [])
 
     // every change goes through here: remember the old version for undo, keep a copy in the browser
@@ -316,6 +325,8 @@ export default function Trace() {
     // ---------- drawing ----------
 
     const k = scale()   // sizes below are multiplied by this so dots stay the same size on screen
+    // the bowl's edge is traced on the uncut photo, so you can see where the rim really ends
+    const picture = food === "bowl" ? PHOTO : BOWL
     const litPath = foodPath(pieces)
     const last = dots[dots.length - 1]
     const canClose = piece.open && dots.length >= 3
@@ -327,8 +338,8 @@ export default function Trace() {
 
                 {/* always shows how this food will light up on the site (finished pieces only) */}
                 <div className="trace-mini">
-                    <img className="dim" src={BOWL} alt="" />
-                    <Lit id="mini" path={litPath} />
+                    <img className="dim" src={picture} alt="" />
+                    <Lit id="mini" path={litPath} picture={picture} />
                 </div>
 
                 <div className="trace-foods">
@@ -380,8 +391,8 @@ export default function Trace() {
 
             <div className="trace-stage" ref={stageRef}>
                 <div className="trace-canvas" ref={canvasRef} style={{ width: `calc(min(100%, ${(BOWL_W / BOWL_H * 96).toFixed(1)}vh) * ${zoom})` }}>
-                    <img className={preview ? "dim" : ""} src={BOWL} alt="" draggable={false} />
-                    {preview && <Lit id="main" path={litPath} />}
+                    <img className={preview ? "dim" : ""} src={picture} alt="" draggable={false} />
+                    {preview && <Lit id="main" path={litPath} picture={picture} />}
 
                     <svg
                         className="trace-draw"
@@ -422,12 +433,12 @@ export default function Trace() {
     )
 }
 
-// the full-color bowl, cut to a path. sits on top of a dimmed copy
-function Lit({ id, path }: { id: string, path: string }) {
+// the full-color picture, cut to a path. sits on top of a dimmed copy
+function Lit({ id, path, picture }: { id: string, path: string, picture: string }) {
     return (
         <svg className="lit" viewBox={`0 0 ${BOWL_W} ${BOWL_H}`}>
             <clipPath id={"trace-clip-" + id}><path d={path} /></clipPath>
-            <image href={BOWL} width={BOWL_W} height={BOWL_H} clipPath={`url(#trace-clip-${id})`} />
+            <image href={picture} width={BOWL_W} height={BOWL_H} clipPath={`url(#trace-clip-${id})`} />
         </svg>
     )
 }
