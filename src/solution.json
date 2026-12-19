@@ -1,0 +1,121 @@
+{
+ "best": {
+  "moves": [
+   {
+    "kind": "preheat"
+   },
+   {
+    "kind": "prep",
+    "food": "veggies"
+   },
+   {
+    "kind": "wait",
+    "appliance": "oven"
+   },
+   {
+    "kind": "load",
+    "food": "veggies"
+   },
+   {
+    "kind": "prep",
+    "food": "tofu"
+   },
+   {
+    "kind": "load",
+    "food": "tofu"
+   },
+   {
+    "kind": "prep",
+    "food": "squash"
+   },
+   {
+    "kind": "load",
+    "food": "squash"
+   },
+   {
+    "kind": "wait",
+    "appliance": "air fryer"
+   },
+   {
+    "kind": "load",
+    "food": "chickpeas"
+   },
+   {
+    "kind": "wait",
+    "appliance": "steamer"
+   },
+   {
+    "kind": "prep",
+    "food": "tomatoes"
+   },
+   {
+    "kind": "wait",
+    "appliance": "air fryer"
+   },
+   {
+    "kind": "prep",
+    "food": "cucumber"
+   },
+   {
+    "kind": "prep",
+    "food": "pickles"
+   }
+  ],
+  "score": {
+   "lunchAt": "12:28",
+   "foods": [
+    {
+     "id": "tofu",
+     "name": "tofu",
+     "temp": 46.05740887753172,
+     "ideal": 60,
+     "off": -13.94259112246828
+    },
+    {
+     "id": "chickpeas",
+     "name": "chickpeas",
+     "temp": 50.23163084567835,
+     "ideal": 45,
+     "off": 5.231630845678353
+    },
+    {
+     "id": "squash",
+     "name": "squash",
+     "temp": 51.35631559317741,
+     "ideal": 55,
+     "off": -3.6436844068225867
+    },
+    {
+     "id": "veggies",
+     "name": "brussels + cauliflower",
+     "temp": 57.98617102247534,
+     "ideal": 55,
+     "off": 2.9861710224753395
+    },
+    {
+     "id": "tomatoes",
+     "name": "tomatoes",
+     "temp": 10.139502456792473,
+     "ideal": 10,
+     "off": 0.13950245679247253
+    },
+    {
+     "id": "cucumber",
+     "name": "cucumber",
+     "temp": 6.922352575808322,
+     "ideal": 10,
+     "off": -3.077647424191678
+    },
+    {
+     "id": "pickles",
+     "name": "pickles",
+     "temp": 5.990002929067771,
+     "ideal": 8,
+     "off": -2.0099970709322292
+    }
+   ],
+   "error": 257.4909247740189
+  },
+  "states": 9483210
+ }
+}
